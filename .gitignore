@@ -1,0 +1,29 @@
+# Virtual environment
+codebase-rag/
+venv/
+
+# Environment variables - NEVER commit this
+.env
+
+# ChromaDB local storage
+chroma_db/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# HuggingFace model cache
+.cache/
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
