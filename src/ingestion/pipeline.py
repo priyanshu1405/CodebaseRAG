@@ -29,7 +29,7 @@ async def run_ingestion(req: IngestRequest) -> IngestResponse:
     except Exception:
         pass
     
-    collection = client.create_collection(collection_name)
+    collection = client.create_collection(name=collection_name, metadata={"hnsw:space": "cosine"})
 
     collection.add(
         ids = [f"chunk_{i}" for i in range(len(all_chunks))], 

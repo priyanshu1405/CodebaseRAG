@@ -16,6 +16,21 @@ ask natural language questions over any code repository.
 - Query pipeline: embeds question → hybrid retrieval → Gemini generation → cited answer
 - Evaluation: automated RAGAS scoring across all pipeline variants
 
+## Project Structure
+
+\`\`\`
+codebase-rag/
+├── src/
+│   ├── ingestion/       # Repo loading, code splitting, embedding
+│   ├── retrieval/       # Vector search and hybrid retrieval
+│   ├── generation/      # LLM chain with Gemini/Groq
+│   ├── evaluation/      # RAGAS scoring pipeline
+│   └── api/             # FastAPI endpoints and schemas
+├── scripts/             # Standalone test scripts
+├── .env.example         # Environment variable template
+└── requirements.txt
+\`\`\`
+
 ## Setup
 \`\`\`bash
 python -m venv venv
