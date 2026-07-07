@@ -14,3 +14,21 @@ class IngestResponse(BaseModel):
     files_processed: int
     chunks_created: int
     time_taken_seconds: float
+    
+class Source(BaseModel):
+    file_path: str
+    start_line: int
+    end_line: int
+    code_snippet: str
+    relevance_score: float
+
+class QueryRequest(BaseModel):
+    question: str = Field(..., min_length = 5)
+    collection_name: str
+    top_k: int = Field(default=5, ge=1, le=20)
+
+class QueryResponse(BaseModel):
+    answer: str
+    sources: list[Source]
+    model: str
+    latency_ms: float
