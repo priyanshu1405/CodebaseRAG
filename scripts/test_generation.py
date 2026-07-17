@@ -4,14 +4,13 @@ from src.generation.chain import run_rag_chain
 
 async def main():
     questions = [
-        "How does the code knows the caalorie count of different food items?",
-        "What is the Entity-Relationship model used in this code?"
+        "How midnight Snapshot data is read from DB?"
     ]
     
     req = QueryRequest(
         question=questions[0],
         collection_name="test_run",
-        top_k=3
+        top_k=10
     )
     
     print(f"Question: {req.question}\n")

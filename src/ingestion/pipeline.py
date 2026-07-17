@@ -31,15 +31,27 @@ async def run_ingestion(req: IngestRequest) -> IngestResponse:
     
     collection = client.create_collection(name=collection_name, metadata={"hnsw:space": "cosine"})
 
-    collection.add(
-        ids = [f"chunk_{i}" for i in range(len(all_chunks))], 
-        embeddings = embeddings, 
-        documents = texts,
-        metadatas=[
-            {"file_path": c["file_path"], "start_line": c["start_line"], "end_line": c["end_line"]}
-            for c in all_chunks
-        ]
-    )
+    BATCH_SIZE = 5000
+    for batch_start in range(0, len(all_chunks), BATCH_SIZE):
+        batch_end = min(batch_start + BATCH_SIZE, len(all_chunks))
+        batch_chunks = all_chunks[batch_start:batch_end]
+        batch_texts = texts[batch_start:batch_end]
+        batch_embeddings = embeddings[batch_start:batch_end]
+
+        collection.add(
+            ids=[f"chunk_{i}" for i in range(batch_start, batch_end)],
+            embeddings=batch_embeddings,
+            documents=batch_texts,
+            metadatas=[
+                {
+                    "file_path": c["file_path"],
+                    "start_line": c["start_line"],
+                    "end_line": c["end_line"]
+                }
+                for c in batch_chunks
+            ]
+        )
+        print(f"Stored batch {batch_start}–{batch_end} of {len(all_chunks)}")
 
     return IngestResponse(
         status = "success", 

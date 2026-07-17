@@ -32,3 +32,15 @@ class QueryResponse(BaseModel):
     sources: list[Source]
     model: str
     latency_ms: float
+
+class CollectionInfo(BaseModel):
+    name: str
+    document_count: int
+
+class CollectionsResponse(BaseModel):
+    collections: list[CollectionInfo]
+
+class HealthResponse(BaseModel):
+    status: str
+    chroma_connected: bool
+    embed_model_loaded: bool

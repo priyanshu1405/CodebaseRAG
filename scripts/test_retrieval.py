@@ -1,6 +1,6 @@
 from src.retrieval.retriever import retrieve_chunks
 
-question = "How does the calorie count is determined?"
+question = "How midnight Snapshot data is read from DB?"
 chunks = retrieve_chunks(question, collection_name="test_run", top_k=3)
 
 for i, chunk in enumerate(chunks):
