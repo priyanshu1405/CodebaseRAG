@@ -1,7 +1,31 @@
 import chromadb
 from rank_bm25 import BM25Okapi
 from src.ingestion.embedder import get_embedder
+from functools import lru_cache
 
+@lru_cache(maxsize=1)
+def _load_all_chunks(collection_name: str) -> dict:
+    """
+    Load all chunks from ChromaDB into memory once, grouped by file_path.
+    Cached so subsequent calls are instant.
+    """
+    client = chromadb.PersistentClient(path="./chroma_db")
+    collection = client.get_collection(collection_name)
+    
+    all_results = collection.get(include=["documents", "metadatas"])
+    
+    file_chunk_map = {}
+    for doc, meta in zip(all_results["documents"], all_results["metadatas"]):
+        fp = meta["file_path"]
+        if fp not in file_chunk_map:
+            file_chunk_map[fp] = []
+        file_chunk_map[fp].append((doc, meta))
+    
+    # Sort each file's chunks by start_line once
+    for fp in file_chunk_map:
+        file_chunk_map[fp].sort(key=lambda x: x[1]["start_line"])
+    
+    return file_chunk_map
 
 def _extract_keywords(question: str) -> list[str]:
     import re
@@ -27,56 +51,35 @@ def expand_context(
     collection_name: str,
     window: int = 2
 ) -> list[dict]:
-    client = chromadb.PersistentClient(path="./chroma_db")
-    collection = client.get_collection(collection_name)
-
-    # Fetch ALL chunks from DB once, filter in Python
-    # Avoids ChromaDB where-filter backslash issues on Windows
-    all_results = collection.get(include=["documents", "metadatas"])
-    all_docs = all_results["documents"]
-    all_metas = all_results["metadatas"]
-
-    # Group by file_path in Python
-    file_chunk_map = {}
-    for doc, meta in zip(all_docs, all_metas):
-        fp = meta["file_path"]
-        if fp not in file_chunk_map:
-            file_chunk_map[fp] = []
-        file_chunk_map[fp].append((doc, meta))
-
-    # Sort each file's chunks by start_line
-    for fp in file_chunk_map:
-        file_chunk_map[fp].sort(key=lambda x: x[1]["start_line"])
-
+    # Use cached chunk map — no ChromaDB where-filter, no Windows path issues
+    file_chunk_map = _load_all_chunks(collection_name)
+    
     expanded = []
     seen_keys = set()
 
     for chunk in chunks:
         file_path = chunk["file_path"]
         start_line = chunk["start_line"]
-
         file_chunks = file_chunk_map.get(file_path, [])
+
         if not file_chunks:
             expanded.append(chunk)
             continue
 
-        # Find index of this chunk
-        chunk_idx = None
-        for i, (doc, meta) in enumerate(file_chunks):
-            if meta["start_line"] == start_line:
-                chunk_idx = i
-                break
+        chunk_idx = next(
+            (i for i, (_, meta) in enumerate(file_chunks) 
+             if meta["start_line"] == start_line),
+            None
+        )
 
         if chunk_idx is None:
             expanded.append(chunk)
             continue
 
-        # Grab window around it
         start_idx = max(0, chunk_idx - window)
         end_idx = min(len(file_chunks), chunk_idx + window + 1)
         window_chunks = file_chunks[start_idx:end_idx]
 
-        # Merge into one chunk
         combined_content = "\n".join(doc for doc, _ in window_chunks)
         first_meta = window_chunks[0][1]
         last_meta = window_chunks[-1][1]
