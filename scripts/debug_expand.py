@@ -6,8 +6,8 @@ collection = client.get_collection("test_run")
 # Step 1: Find the keyword chunk
 print("=== Step 1: Keyword search ===")
 results = collection.query(
-    query_texts=["MidnightSnapshot"],
-    where_document={"$contains": "MidnightSnapshot"},
+    query_texts=["Query"],
+    where_document={"$contains": "Query"},
     n_results=5,
     include=["documents", "metadatas"]
 )

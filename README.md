@@ -41,7 +41,7 @@ LLM-as-judge Evaluation (faithfulness, relevancy, recall)
 
 ## Key Engineering Decisions
 
-**Hybrid retrieval over pure semantic search** — camelCase identifiers like `MidnightSnapshot` have no semantic meaning to embedding models. BM25 keyword matching (weight 0.65) catches exact identifier matches that semantic search misses entirely.
+**Hybrid retrieval over pure semantic search** — camelCase identifiers like `Query` have no semantic meaning to embedding models. BM25 keyword matching (weight 0.65) catches exact identifier matches that semantic search misses entirely.
 
 **Language-aware code splitting** — uses LangChain's `RecursiveCharacterTextSplitter.from_language()` per file extension (`.py`, `.cs`, `.java` etc) instead of fixed-size splitting, preserving function and class boundaries.
 
@@ -131,10 +131,10 @@ python -m src.evaluation.ragas_eval
 
 ```json
 {
-  "answer": "Database connections are opened using OpenDBConnection() from BaseDAL...",
+  "answer": "Answer",
   "sources": [
     {
-      "file_path": "S1SP.DAL.RequestSCM\\RequestSCMDAL.cs",
+      "file_path": "codeFilePath",
       "start_line": 44,
       "end_line": 93,
       "code_snippet": "...",

@@ -4,7 +4,7 @@ from src.generation.chain import run_rag_chain
 
 async def main():
     questions = [
-        "How midnight Snapshot data is read from DB?"
+        "Question?"
     ]
     
     req = QueryRequest(

@@ -6,24 +6,24 @@ from src.generation.llm_factory import get_llm
 
 EVAL_DATASET = [
     {
-        "question": "How is the database connection opened and managed?",
-        "ground_truth": "Database connections are opened using OpenDBConnection() from BaseDAL using NpgsqlConnection with using statement for proper disposal."
+        "question": "Question1",
+        "ground_truth": "Answer1"
     },
     {
-        "question": "How are SCM requests inserted into the database?",
-        "ground_truth": "SCM requests are inserted using InsertScmRequest in RequestSCMDAL which executes INSERT INTO reqscm.scm_requests using NpgsqlCommand with parameters."
+        "question": "Question2",
+        "ground_truth": "Answer2"
     },
     {
-        "question": "How is error logging handled in the codebase?",
-        "ground_truth": "Logging uses Log.DebugFormat with LoggerConstants for structured logging including correlation IDs and method elapsed time."
+        "question": "Question3",
+        "ground_truth": "Answer3"
     },
     {
-        "question": "What is the purpose of AbstractNpgsqlDataMapper?",
-        "ground_truth": "AbstractNpgsqlDataMapper is a base DAL class that provides common database operations using NpgsqlConnection for reading and mapping data."
+        "question": "Question4",
+        "ground_truth": "Answer4"
     },
     {
-        "question": "How are SUA mappings retrieved?",
-        "ground_truth": "SUA mappings are retrieved via GetSUAMappings in RequestSCMDAL which caches results in dcoSuaMappings after first DB fetch."
+        "question": "Question5",
+        "ground_truth": "Answer5"
     }
 ]
 
